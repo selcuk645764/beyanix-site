@@ -1,0 +1,62 @@
+name: Canli siteyi aktar
+on:
+  push:
+    paths: ['.github/workflows/canli-site-aktar.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  aktar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canli dosyalari indir ve dogrula
+        run: |
+          set -euo pipefail
+          B=https://beyanix.com.tr
+          get() { mkdir -p "$(dirname "$2")"; curl -fsSL -A "Mozilla/5.0 BeyanixMigration" --retry 3 -o "$2" "$B$1"; }
+          get / index.html
+          for f in style.css home-theme.css app.js gib-widgets.js robots.txt sitemap.xml \
+            kurumsal/hakkimizda.html iletisim.html urunler/beyanix-sirket.html urunler/beyanix-mali-musavir.html \
+            e-donusum/e-fatura.html e-donusum/e-arsiv-fatura.html e-donusum/e-irsaliye.html e-donusum/e-smm.html \
+            e-donusum/e-mustahsil.html e-donusum/e-defter.html giris.html indir.html \
+            assets/beyanix-logo-ai.jpg assets/beyanix-musavir-kart.jpg assets/beyanix-sirket-kart.jpg \
+            assets/video/beyanix-tanitim-akici.mp4 assets/video/beyanix-tanitim-kapak.jpg assets/video/beyanix-tanitim-tr.vtt; do
+            get "/$f" "$f"
+          done
+          cat > /tmp/beklenen.txt <<'SUMS'
+          514b11a9e42b1e50c529c656ac3b9b8f446caa14d0b248decd38beef28037f5a  index.html
+          f0063608ee53b2e7f4f765d0ae1c0a0c1dc8a5d9ac302bbcb3ca5631932808fe  style.css
+          46c5efed1b372c5d34d491c8931276b86db0356429b27509f4c7ff8c67f78488  home-theme.css
+          836ab354d312348a4232e64a1873abf363b662773212d2f9c554daaebfb5af04  app.js
+          8f74707a363891819bb96ee61f1b1c140c898be13564f91abf4603a0d91598f8  gib-widgets.js
+          044aad2db6506d75b43aa320de8bd833d161e0fc65f6d8c915dae3ad3f906a30  robots.txt
+          5f0673a3c1a3ce48bc0e52e3db5a3093d61bc2d8a9217004dd4a4c040dad1533  sitemap.xml
+          ea6a31362682fffe81442bffe88c65912261b963913ad8f9d7b211be6c05d027  kurumsal/hakkimizda.html
+          d57a2947aec46cd80c1107b2329890852cf91cf1a4e3d2092183b1148c50d28f  iletisim.html
+          e6a6047567d68d7633a1bb84f3010ea2f1fa44433749d015ea06320b370dc60a  urunler/beyanix-sirket.html
+          49a3a3f6cb8c5298f7b9cd654eb317ec04380c0530ff4d068391a52b32f912aa  urunler/beyanix-mali-musavir.html
+          72e3b5b2f5596ad921d1dc3a0e4a943173cad3480a1bfa3d8aea79ebe81ea66f  e-donusum/e-fatura.html
+          2e2f0422242bf0116075fa7e9beb9e96e09ded9c93a249c2b6cf7f42a93732fb  e-donusum/e-arsiv-fatura.html
+          b30c0515c13198efd661a62344ed3d3f9f250bb7fc0937b2c4f0bae350b1f422  e-donusum/e-irsaliye.html
+          a44749c2d88062aa554d0d8944fbb79260ade9baa33856e586b2f4ce32fdd0ca  e-donusum/e-smm.html
+          656bec4bd3b5c585ce41a1775e2bde38811f37c2890bffb708a3f9d2b0426f4d  e-donusum/e-mustahsil.html
+          7068d6d137d7ec07c80c10750c14266caa8bc2dcc809a9df485b0bc413a40078  e-donusum/e-defter.html
+          98b47d44a0a48b29f1ccc3213fee6d10ca89dc16ba83a7d3affc3556abee45d7  giris.html
+          281158542ec2ba78bfbdafbd0a28bd2ea5671007efe2a8fed40e174ec4f4b201  indir.html
+          f4bf8a4b12b63de7d21589aeaaf02d300e8c99ae47e82f8edfd422e6cbf8cfbd  assets/beyanix-logo-ai.jpg
+          5462f26ca2f6d89861786193a048d69da67347203a0a2ee3a14b3c81e1bea48e  assets/video/beyanix-tanitim-akici.mp4
+          d0af7b4af3eb44bf7c1e86e4700ce556adccbf8362bf41f060e97d7783be9fb7  assets/video/beyanix-tanitim-tr.vtt
+          SUMS
+          sed -i 's/^ *//' /tmp/beklenen.txt
+          sha256sum -c /tmp/beklenen.txt
+          sha256sum index.html style.css home-theme.css app.js gib-widgets.js robots.txt sitemap.xml *.html kurumsal/*.html urunler/*.html e-donusum/*.html assets/*.jpg assets/video/* | sort -u -k2 > SHA256SUMS-canli-v27.txt
+          touch .nojekyll
+          rm -f .github/workflows/canli-site-aktar.yml
+      - name: Kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Canlı site (OpenAI Sites sürüm 27) birebir aktarıldı; SHA-256 doğrulandı"
+          git push
