@@ -1,0 +1,18 @@
+{
+  "sema": 1,
+  "bulut": {
+    "durum": "hazirlaniyor",
+    "girisAdresi": null
+  },
+  "masaustu": {
+    "durum": "hazirlaniyor",
+    "surum": null,
+    "yayinTarihi": null,
+    "indirmeAdresi": null,
+    "dosyaAdi": null,
+    "boyutBayt": null,
+    "sha256": null,
+    "sistemGereksinimleri": null,
+    "surumNotlariAdresi": null
+  }
+}
