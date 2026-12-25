@@ -1,0 +1,140 @@
+// Üyelik sayfası. Açılış yayin-durumu.json dosyasındaki "uyelik" bölümünden yönetilir; bilgi eksikse sayfa kapalı kalır.
+// /uye-ol.html?onizleme adresi formu gösterir ama hiçbir bilgiyi göndermez. Sunucu sözleşmesi README'dedir.
+(async () => {
+  const kok = document.querySelector('[data-uyelik]');
+  if (!kok) return;
+  const onizleme = new URLSearchParams(location.search).has('onizleme');
+  const URUN = { SIRKET: { ad: 'Beyanix Şirket', sure: '1 aylık' }, MALI_MUSAVIR: { ad: 'Beyanix Mali Müşavir', sure: '2 aylık' } };
+  const dolu = metin => typeof metin === 'string' && metin.trim() !== '';
+  let ayar = {};
+  try {
+    const yanit = await fetch('/yayin-durumu.json', { cache: 'no-cache' });
+    if (yanit.ok) ayar = (await yanit.json())?.uyelik ?? {};
+  } catch { /* kapalı kalır */ }
+  const acik = ayar.acik === true && /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(ayar.adres)
+    && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && Object.keys(URUN).every(kod => dolu(ayar.ucret?.[kod]));
+  if (!acik && !onizleme) return;
+
+  const bul = secici => kok.querySelector(secici);
+  const form = bul('#uye-bilgi'), secim = bul('#uye-secim'), sonuc = bul('#uye-sonuc');
+  document.querySelector('[data-kapali]').hidden = true;
+  kok.hidden = false;
+  bul('[data-onizleme]').hidden = !onizleme;
+  kok.querySelectorAll('[data-metin]').forEach(bag => { if (dolu(ayar[bag.dataset.metin])) bag.href = ayar[bag.dataset.metin]; });
+
+  // Programdaki kimlik_no.py ile aynı denetim
+  const tckn = no => {
+    if (!/^[1-9]\d{10}$/.test(no)) return false;
+    const h = [...no].map(Number), topla = d => d.reduce((a, b) => a + b, 0);
+    const tek = topla(h.filter((_, i) => i < 9 && i % 2 === 0)), cift = topla(h.filter((_, i) => i < 8 && i % 2 === 1));
+    return (tek * 7 - cift + 100) % 10 === h[9] && topla(h.slice(0, 10)) % 10 === h[10];
+  };
+  const vkn = no => {
+    if (!/^\d{10}$/.test(no)) return false;
+    let toplam = 0;
+    for (let i = 0; i < 9; i++) {
+      const ara = (Number(no[i]) + 9 - i) % 10, x = (ara * 2 ** (9 - i)) % 9;
+      toplam += ara && !x ? 9 : x;
+    }
+    return (10 - toplam % 10) % 10 === Number(no[9]);
+  };
+  const gsmAl = metin => metin.replace(/[\s()-]/g, '').replace(/^(\+?90|0)(?=5)/, '');
+  const DENETIM = {
+    ad: d => d.length >= 3 || 'Adınızı ya da unvanınızı yazın.',
+    vergi_no: d => vkn(d) || tckn(d) || (d ? 'Bu numara geçerli değil. Haneleri kontrol edin.' : 'Vergi kimlik numaranızı yazın.'),
+    adres: d => d.length >= 10 || 'Adresinizi il ve ilçesiyle yazın.',
+    eposta: d => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(d) || (d ? 'E-posta adresi geçerli değil.' : 'E-posta adresinizi yazın.'),
+    gsm: d => /^5\d{9}$/.test(d) || 'GSM numaranızı 05xx xxx xx xx biçiminde yazın.',
+  };
+  const oku = ad => {
+    const deger = form.elements[ad].value.trim();
+    return ad === 'gsm' ? gsmAl(deger) : ad === 'vergi_no' ? deger.replace(/\s/g, '') : deger;
+  };
+  const hataYaz = (ad, metin) => {
+    bul('#' + ad + '-hata').textContent = metin;
+    if (metin) form.elements[ad].setAttribute('aria-invalid', 'true'); else form.elements[ad].removeAttribute('aria-invalid');
+  };
+  const denetle = ad => {
+    const r = ad === 'kosul' ? form.elements.kosul.checked || 'Devam etmek için kullanım koşullarını kabul edin.' : DENETIM[ad](oku(ad));
+    hataYaz(ad, r === true ? '' : r);
+    return r === true;
+  };
+  const ALANLAR = [...Object.keys(DENETIM), 'kosul'];
+  ALANLAR.forEach(ad => form.elements[ad].addEventListener('input', () => { if (form.elements[ad].hasAttribute('aria-invalid')) denetle(ad); }));
+
+  const gonder = async (yol, veri) => {
+    const yanit = await fetch(ayar.adres.replace(/\/$/, '') + yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri), credentials: 'omit', referrerPolicy: 'origin' });
+    if (!yanit.ok) throw new Error(yanit.status);
+    return yanit.json();
+  };
+  const mesgul = async (dugme, hata, is) => {
+    hata.textContent = '';
+    dugme.disabled = true;
+    try { await is(); } catch { hata.textContent = 'İşlem tamamlanamadı. Bağlantınızı kontrol edip yeniden deneyin.'; } finally { dugme.disabled = false; }
+  };
+  const gec = bolum => {
+    [form, secim, sonuc].forEach(b => { b.hidden = b !== bolum; });
+    bolum.scrollIntoView({ block: 'start' });
+    (bolum === form ? form.elements.ad : bolum.querySelector('h2')).focus({ preventScroll: true });
+  };
+  const bitir = (baslik, metin) => {
+    bul('[data-sonuc-baslik]').textContent = baslik;
+    bul('[data-sonuc-metin]').textContent = metin;
+    gec(sonuc);
+  };
+
+  let basvuru = null;
+  form.addEventListener('submit', olay => {
+    olay.preventDefault();
+    const hatali = ALANLAR.filter(ad => !denetle(ad));
+    if (hatali.length) { form.elements[hatali[0]].focus(); return; }
+    const urun = form.elements.urun.value;
+    mesgul(form.querySelector('[type=submit]'), bul('#genel-hata'), async () => {
+      if (onizleme) basvuru = 'onizleme';
+      else {
+        const veri = { urun };
+        Object.keys(DENETIM).forEach(ad => { veri[ad] = oku(ad); });
+        basvuru = (await gonder('/basvuru', veri)).no;
+        if (!basvuru) throw new Error('no');
+      }
+      bul('[data-ozet]').textContent = oku('ad') + ', ' + URUN[urun].ad;
+      bul('[data-sure]').textContent = URUN[urun].sure;
+      bul('[data-ucret]').textContent = dolu(ayar.ucret?.[urun]) ? ayar.ucret[urun] : 'henüz açıklanmadı';
+      gec(secim);
+    });
+  });
+  bul('#duzelt').addEventListener('click', () => gec(form));
+
+  const sekmeler = [...kok.querySelectorAll('[role=tab]')];
+  const sec = sekme => {
+    sekmeler.forEach(s => {
+      const secili = s === sekme;
+      s.setAttribute('aria-selected', String(secili));
+      s.tabIndex = secili ? 0 : -1;
+      bul('#' + s.getAttribute('aria-controls')).hidden = !secili;
+    });
+    bul('#secim-hata').textContent = '';
+  };
+  sekmeler.forEach((sekme, i) => {
+    sekme.addEventListener('click', () => sec(sekme));
+    sekme.addEventListener('keydown', olay => {
+      if (olay.key !== 'ArrowLeft' && olay.key !== 'ArrowRight') return;
+      const oteki = sekmeler[(i + 1) % sekmeler.length];
+      sec(oteki);
+      oteki.focus();
+    });
+  });
+  kok.querySelectorAll('[data-tur]').forEach(dugme => dugme.addEventListener('click', () => mesgul(dugme, bul('#secim-hata'), async () => {
+    const tam = dugme.dataset.tur === 'TAM';
+    if (onizleme) {
+      bitir(tam ? 'Ödeme sayfası burada açılacak' : 'Deneme üyeliğiniz başladı', tam ? 'Ödeme onaylanınca tam üyelik başlar ve abone kodu e-postayla gönderilir.' : 'Abone kodunuz e-posta adresinize gönderilecek.');
+      return;
+    }
+    const yanit = await gonder('/baslat', { no: basvuru, tur: dugme.dataset.tur });
+    if (tam) {
+      if (!/^https:\/\//.test(yanit.odeme)) throw new Error('odeme');
+      location.assign(yanit.odeme);
+    } else if (yanit.tamam === true) bitir('Deneme üyeliğiniz başladı', 'Abone kodunuz e-posta adresinize gönderilecek.');
+    else throw new Error('deneme');
+  })));
+})();

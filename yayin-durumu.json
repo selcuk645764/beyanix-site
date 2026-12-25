@@ -11,5 +11,15 @@
     "boyut": "",
     "gereksinim": "",
     "sha256": ""
+  },
+  "uyelik": {
+    "acik": false,
+    "adres": "",
+    "sozlesme": "",
+    "aydinlatma": "",
+    "ucret": {
+      "SIRKET": "",
+      "MALI_MUSAVIR": ""
+    }
   }
 }

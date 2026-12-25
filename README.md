@@ -14,3 +14,18 @@ Giriş ve indirme sayfaları `yayin-durumu.json` dosyasına bakar. Dosya bozuksa
 - **Masaüstü, indirilebilir dosya:** `masaustu.acik` değerini `true` yapın ve bütün alanları doldurun. `dosya` https adresi, `sha256` dosyanın 64 haneli özetidir. Kurulum dosyasını depoya koymayın, GitHub Releases kullanın.
 
 Açılışta ayrıca `index.html`, `giris.html`, `indir.html`, `iletisim.html` ve ürün sayfalarındaki "hazırlanıyor" ve "geliştirme aşamasındadır" metinlerini güncelleyin. `style.css` ya da `yayin.js` değişirse sayfalardaki `?v=` damgasını da yenileyin (dosyanın SHA-256 özetinin ilk 12 hanesi).
+
+## Üyelik
+
+`uye-ol.html` kapalıdır. `/uye-ol.html?onizleme` formu ve sekmeleri gösterir, hiçbir bilgi göndermez.
+
+Açmak için `uyelik` bölümünün tamamı dolmalı: `adres` (ör. `https://api.beyanix.com.tr/uyelik`), `sozlesme` ve `aydinlatma` (sitedeki metinlerin yolu), `ucret` (ürün başına yazı) ve `acik: true`. GitHub Pages kuralları kart bilgisi gibi hassas işlemleri ve satış sitesini uygun görmediğinden bu sayfa açılışta kendi sunucumuza taşınmalıdır.
+
+Sunucunun sağlayacağı iki istek (JSON, POST):
+
+| Yol | Gönderilen | Yanıt |
+|---|---|---|
+| `/basvuru` | `urun` (`SIRKET` ya da `MALI_MUSAVIR`), `ad`, `vergi_no`, `adres`, `eposta`, `gsm` (`5xxxxxxxxx`) | `{"no": "..."}`; tahmin edilemeyen başvuru numarası |
+| `/baslat` | `no`, `tur` (`TAM` ya da `DENEME`) | TAM: `{"odeme": "https://..."}` · DENEME: `{"tamam": true}` |
+
+Kurallar (26.12.2026 kararları): deneme Şirket için 1 ay, Mali Müşavir için 2 ay. Kartla ödeyen tam üye olur. Deneme sonunda ödeyen üyeliğini sürdürür; ödemeyenin sekmeleri kapanır, verisini indirebilir. Kart bilgisi yalnız ödeme kuruluşunun sayfasında girilir. Sunucu bütün alanları yeniden denetler ve e-postayı doğrular; tam üyeliği tarayıcıdan dönen adresle değil, ödeme kuruluşunun sunucudan sunucuya onayıyla başlatır.
