@@ -17,9 +17,48 @@
     "adres": "",
     "sozlesme": "",
     "aydinlatma": "",
-    "ucret": {
-      "SIRKET": "",
-      "MALI_MUSAVIR": ""
+    "kdv": 20,
+    "paketler": {
+      "SIRKET": [
+        {
+          "kod": "TEMEL",
+          "ad": "Temel",
+          "kapsam": "1 firma, 2 kullanıcı",
+          "ucret": 13900
+        },
+        {
+          "kod": "PROFESYONEL",
+          "ad": "Profesyonel",
+          "kapsam": "3 firma, 5 kullanıcı, maliyet muhasebesi",
+          "ucret": 24900
+        },
+        {
+          "kod": "KURUMSAL",
+          "ad": "Kurumsal",
+          "kapsam": "10 firma, 15 kullanıcı, onay akışı",
+          "ucret": 49900
+        }
+      ],
+      "MALI_MUSAVIR": [
+        {
+          "kod": "BASLANGIC",
+          "ad": "Başlangıç",
+          "kapsam": "30 firma, 1 kullanıcı",
+          "ucret": 7900
+        },
+        {
+          "kod": "BURO",
+          "ad": "Büro",
+          "kapsam": "100 firma, 3 kullanıcı",
+          "ucret": 13900
+        },
+        {
+          "kod": "BURO_PLUS",
+          "ad": "Büro Plus",
+          "kapsam": "250 firma, 8 kullanıcı",
+          "ucret": 24900
+        }
+      ]
     }
   }
 }

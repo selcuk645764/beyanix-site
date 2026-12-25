@@ -11,9 +11,11 @@
     const yanit = await fetch('/yayin-durumu.json', { cache: 'no-cache' });
     if (yanit.ok) ayar = (await yanit.json())?.uyelik ?? {};
   } catch { /* kapalı kalır */ }
+  const fiyatTamam = Number.isInteger(ayar.kdv) && Object.keys(URUN).every(kod => ayar.paketler?.[kod]?.length > 0
+    && ayar.paketler[kod].every(p => dolu(p.kod) && dolu(p.ad) && dolu(p.kapsam) && Number.isInteger(p.ucret) && p.ucret > 0));
   const acik = ayar.acik === true && /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(ayar.adres)
-    && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && Object.keys(URUN).every(kod => dolu(ayar.ucret?.[kod]));
-  if (!acik && !onizleme) return;
+    && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && fiyatTamam;
+  if (!fiyatTamam || (!acik && !onizleme)) return;
 
   const bul = secici => kok.querySelector(secici);
   const form = bul('#uye-bilgi'), secim = bul('#uye-secim'), sonuc = bul('#uye-sonuc');
@@ -64,6 +66,7 @@
 
   const gonder = async (yol, veri) => {
     const yanit = await fetch(ayar.adres.replace(/\/$/, '') + yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri), credentials: 'omit', referrerPolicy: 'origin' });
+    if (yanit.status === 409) return yanit.json();
     if (!yanit.ok) throw new Error(yanit.status);
     return yanit.json();
   };
@@ -83,6 +86,26 @@
     gec(sonuc);
   };
 
+  const tl = tutar => tutar.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
+  let paket = null;
+  const paketSec = p => {
+    paket = p;
+    bul('[data-tutar]').textContent = tl(p.ucret * (100 + ayar.kdv) / 100) + ' (yıllık, KDV dahil)';
+  };
+  const paketleriYaz = urun => {
+    bul('[data-paketler]').replaceChildren(...ayar.paketler[urun].map((p, i) => {
+      const etiket = document.createElement('label'), kutu = document.createElement('input'), metin = document.createElement('span'), ad = document.createElement('strong'), fiyat = document.createElement('b');
+      Object.assign(kutu, { type: 'radio', name: 'paket', value: p.kod, checked: i === 0 });
+      kutu.addEventListener('change', () => paketSec(p));
+      ad.textContent = p.ad;
+      metin.append(ad, p.kapsam);
+      fiyat.textContent = tl(p.ucret) + ' + KDV';
+      etiket.append(kutu, metin, fiyat);
+      return etiket;
+    }));
+    paketSec(ayar.paketler[urun][0]);
+  };
+
   let basvuru = null;
   form.addEventListener('submit', olay => {
     olay.preventDefault();
@@ -99,7 +122,7 @@
       }
       bul('[data-ozet]').textContent = oku('ad') + ', ' + URUN[urun].ad;
       bul('[data-sure]').textContent = URUN[urun].sure;
-      bul('[data-ucret]').textContent = dolu(ayar.ucret?.[urun]) ? ayar.ucret[urun] : 'henüz açıklanmadı';
+      paketleriYaz(urun);
       gec(secim);
     });
   });
@@ -130,7 +153,11 @@
       bitir(tam ? 'Ödeme sayfası burada açılacak' : 'Deneme üyeliğiniz başladı', tam ? 'Ödeme onaylanınca tam üyelik başlar ve abone kodu e-postayla gönderilir.' : 'Abone kodunuz e-posta adresinize gönderilecek.');
       return;
     }
-    const yanit = await gonder('/baslat', { no: basvuru, tur: dugme.dataset.tur });
+    const yanit = await gonder('/baslat', tam ? { no: basvuru, tur: 'TAM', paket: paket.kod } : { no: basvuru, tur: 'DENEME' });
+    if (!tam && yanit.neden === 'DENEME_KULLANILDI') {
+      bul('#secim-hata').textContent = 'Bu vergi kimlik numarasıyla daha önce deneme üyeliği açılmış. Tam üyelikle devam edebilirsiniz.';
+      return;
+    }
     if (tam) {
       if (!/^https:\/\//.test(yanit.odeme)) throw new Error('odeme');
       location.assign(yanit.odeme);

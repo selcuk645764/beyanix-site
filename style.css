@@ -234,7 +234,6 @@ body {
 }
 
 .product-menu .menu-compare {
-  grid-column: 1 / -1;
   padding-block: 12px;
   border-top: 1px solid var(--line);
   font-size: 14px;
@@ -631,4 +630,30 @@ body {
 @media (max-width: 520px) {
   .choice { grid-template-columns: 1fr; }
   .signup-tabs button { font-size: 15px; }
+}
+
+/* Paketler ve fiyatlar */
+.prices + .prices { margin-top: 54px; }
+.prices caption { margin-bottom: 8px; text-align: left; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.prices thead th { color: var(--muted); font-size: 15px; font-weight: 600; }
+.prices th:nth-child(1) { width: 22%; }
+.prices th:nth-child(2) { width: 38%; }
+.prices tbody th { color: var(--ink); font-size: 18px; font-weight: 700; }
+.prices td strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.prices td small { display: block; color: var(--muted); font-size: 14px; }
+.tab-section > .price-note:not(.tab-links) { margin-top: 24px; font-size: 15px; }
+
+.choice.packages { display: block; }
+.packages [data-paketler] { display: grid; gap: 10px; }
+.packages label > span { flex: 1; }
+.packages b { color: var(--ink); font-size: 16px; font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .prices, .prices caption { display: block; }
+  .prices tbody th:nth-child(1) { width: auto; font-size: 18px; }
+}
+
+@media (max-width: 520px) {
+  .packages label { flex-wrap: wrap; }
+  .packages b { flex-basis: 100%; padding-left: 30px; }
 }
