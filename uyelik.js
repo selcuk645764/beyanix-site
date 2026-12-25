@@ -3,7 +3,8 @@
 (async () => {
   const kok = document.querySelector('[data-uyelik]');
   if (!kok) return;
-  const onizleme = new URLSearchParams(location.search).has('onizleme');
+  const adres = new URLSearchParams(location.search);
+  const onizleme = adres.has('onizleme');
   const URUN = { SIRKET: { ad: 'Beyanix Şirket', sure: '1 aylık' }, MALI_MUSAVIR: { ad: 'Beyanix Mali Müşavir', sure: '2 aylık' } };
   const dolu = metin => typeof metin === 'string' && metin.trim() !== '';
   let ayar = {};
@@ -12,7 +13,8 @@
     if (yanit.ok) ayar = (await yanit.json())?.uyelik ?? {};
   } catch { /* kapalı kalır */ }
   const fiyatTamam = Number.isInteger(ayar.kdv) && Object.keys(URUN).every(kod => ayar.paketler?.[kod]?.length > 0
-    && ayar.paketler[kod].every(p => dolu(p.kod) && dolu(p.ad) && dolu(p.kapsam) && Number.isInteger(p.ucret) && p.ucret > 0));
+    && ayar.paketler[kod].every(p => dolu(p.kod) && dolu(p.ad) && dolu(p.kapsam) && Number.isInteger(p.ucret) && p.ucret > 0)
+    && ayar.paketler[kod].some(p => p.kod === ayar.denemePaketi?.[kod]));
   const acik = ayar.acik === true && /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(ayar.adres)
     && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && fiyatTamam;
   if (!fiyatTamam || (!acik && !onizleme)) return;
@@ -123,6 +125,9 @@
       bul('[data-ozet]').textContent = oku('ad') + ', ' + URUN[urun].ad;
       bul('[data-sure]').textContent = URUN[urun].sure;
       paketleriYaz(urun);
+      const deneme = ayar.paketler[urun].find(p => p.kod === ayar.denemePaketi[urun]);
+      bul('[data-deneme-paketi]').textContent = deneme.ad;
+      bul('[data-deneme-kapsam]').textContent = deneme.kapsam;
       gec(secim);
     });
   });
@@ -147,6 +152,11 @@
       oteki.focus();
     });
   });
+  // Afişten gelen bağlantı: ?uyelik=deneme&urun=sirket ya da mali-musavir
+  if (adres.get('uyelik') === 'deneme') sec(sekmeler[1]);
+  const istenen = { sirket: 'SIRKET', 'mali-musavir': 'MALI_MUSAVIR' }[adres.get('urun')];
+  if (istenen) form.elements.urun.value = istenen;
+
   kok.querySelectorAll('[data-tur]').forEach(dugme => dugme.addEventListener('click', () => mesgul(dugme, bul('#secim-hata'), async () => {
     const tam = dugme.dataset.tur === 'TAM';
     if (onizleme) {

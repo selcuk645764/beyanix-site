@@ -50,3 +50,4 @@
 | 26.12.2026 | Menüye "Üye Ol" kutusu | Bütün sayfalarda İletişim ile Beyanix Giriş arasına eklendi. `uye-ol.html` şu an "hazırlanıyor" hâlinde, form yok. |
 | 26.12.2026 | Üyelik formu, tam üyelik ve deneme sekmeleri | `uye-ol.html` ve `uyelik.js` hazır, kapalı. Önizleme: `/uye-ol.html?onizleme`. Deneme süreleri (1 ay / 2 ay) üyelik ve karşılaştırma sayfalarında. |
 | 26.12.2026 | Paketler ve fiyatlar | `urunler/fiyatlar.html` eklendi, üyelik formuna paket seçimi geldi. Deneme sonrası indirme süresi 6 yıl, aynı vergi kimlik numarasına bir deneme. |
+| 26.12.2026 | 2027 fiyat listesi, orta pakette deneme, ana sayfada deneme afişi | Afiş, gönderilen A3 tasarımdan sayfa metni olarak kuruldu ve üyelik sayfasının deneme sekmesine bağlandı. |

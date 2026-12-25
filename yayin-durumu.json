@@ -59,6 +59,10 @@
           "ucret": 24900
         }
       ]
+    },
+    "denemePaketi": {
+      "SIRKET": "PROFESYONEL",
+      "MALI_MUSAVIR": "BURO"
     }
   }
 }
