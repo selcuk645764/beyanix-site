@@ -505,3 +505,11 @@ body {
 
   .release-list > div { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Üye Ol kutusuyla menü: dar masaüstünde sıkışmasın (.menu-uye) */
+@media (min-width: 961px) and (max-width: 1240px) {
+  .site-header .site-nav { gap: 12px; }
+  .site-nav .login-link,
+  .site-nav .download-link { padding: 11px 11px; font-size: 12px; gap: 7px; }
+  .site-nav .download-link > span { margin-right: 5px; font-size: 17px; }
+}
