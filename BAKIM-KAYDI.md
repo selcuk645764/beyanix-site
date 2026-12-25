@@ -52,3 +52,4 @@
 | 26.12.2026 | Paketler ve fiyatlar | `urunler/fiyatlar.html` eklendi, üyelik formuna paket seçimi geldi. Deneme sonrası indirme süresi 6 yıl, aynı vergi kimlik numarasına bir deneme. |
 | 26.12.2026 | 2027 fiyat listesi, orta pakette deneme, ana sayfada deneme afişi | Afiş, gönderilen A3 tasarımdan sayfa metni olarak kuruldu ve üyelik sayfasının deneme sekmesine bağlandı. |
 | 26.12.2026 | Üyelik ekranları görünür, doğrudan ödeyene de %30 | Form ve sekmeler herkese açık; kayıt almıyor ve bunu yazıyor. Fiyat sayfasına ve forma indirimli ilk yıl tutarları eklendi. |
+| 26.12.2026 | İndirme sayfasına "Tek uygulama, iki ürün" | Karar: tek masaüstü uygulaması; ekranlar hesabın ürününe göre açılır. |
