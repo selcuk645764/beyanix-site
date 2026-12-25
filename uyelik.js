@@ -1,10 +1,9 @@
-// Üyelik sayfası. Açılış yayin-durumu.json dosyasındaki "uyelik" bölümünden yönetilir; bilgi eksikse sayfa kapalı kalır.
-// /uye-ol.html?onizleme adresi formu gösterir ama hiçbir bilgiyi göndermez. Sunucu sözleşmesi README'dedir.
+// Üyelik sayfası. Açılış yayin-durumu.json dosyasındaki "uyelik" bölümünden yönetilir. Kayıtlar kapalıyken ekranlar
+// görünür ama hiçbir bilgi gönderilmez (sergi). Sunucu sözleşmesi README'dedir.
 (async () => {
   const kok = document.querySelector('[data-uyelik]');
   if (!kok) return;
   const adres = new URLSearchParams(location.search);
-  const onizleme = adres.has('onizleme');
   const URUN = { SIRKET: { ad: 'Beyanix Şirket', sure: '1 aylık' }, MALI_MUSAVIR: { ad: 'Beyanix Mali Müşavir', sure: '2 aylık' } };
   const dolu = metin => typeof metin === 'string' && metin.trim() !== '';
   let ayar = {};
@@ -12,18 +11,23 @@
     const yanit = await fetch('/yayin-durumu.json', { cache: 'no-cache' });
     if (yanit.ok) ayar = (await yanit.json())?.uyelik ?? {};
   } catch { /* kapalı kalır */ }
-  const fiyatTamam = Number.isInteger(ayar.kdv) && Object.keys(URUN).every(kod => ayar.paketler?.[kod]?.length > 0
+  const fiyatTamam = Number.isInteger(ayar.kdv) && Number.isInteger(ayar.indirim) && ayar.indirim >= 0 && ayar.indirim < 100 && Object.keys(URUN).every(kod => ayar.paketler?.[kod]?.length > 0
     && ayar.paketler[kod].every(p => dolu(p.kod) && dolu(p.ad) && dolu(p.kapsam) && Number.isInteger(p.ucret) && p.ucret > 0)
     && ayar.paketler[kod].some(p => p.kod === ayar.denemePaketi?.[kod]));
   const acik = ayar.acik === true && /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(ayar.adres)
     && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && fiyatTamam;
-  if (!fiyatTamam || (!acik && !onizleme)) return;
+  if (!fiyatTamam) return;
+  const sergi = !acik;
 
   const bul = secici => kok.querySelector(secici);
   const form = bul('#uye-bilgi'), secim = bul('#uye-secim'), sonuc = bul('#uye-sonuc');
   document.querySelector('[data-kapali]').hidden = true;
   kok.hidden = false;
-  bul('[data-onizleme]').hidden = !onizleme;
+  bul('[data-sergi]').hidden = !sergi;
+  if (sergi) {
+    bul('[data-devam]').textContent = 'Devam et';
+    kok.querySelectorAll('[data-yasal]').forEach(oge => { oge.hidden = true; });   // metinler kayıtlarla birlikte yayımlanır
+  }
   kok.querySelectorAll('[data-metin]').forEach(bag => { if (dolu(ayar[bag.dataset.metin])) bag.href = ayar[bag.dataset.metin]; });
 
   // Programdaki kimlik_no.py ile aynı denetim
@@ -63,7 +67,7 @@
     hataYaz(ad, r === true ? '' : r);
     return r === true;
   };
-  const ALANLAR = [...Object.keys(DENETIM), 'kosul'];
+  const ALANLAR = [...Object.keys(DENETIM), ...(sergi ? [] : ['kosul'])];
   ALANLAR.forEach(ad => form.elements[ad].addEventListener('input', () => { if (form.elements[ad].hasAttribute('aria-invalid')) denetle(ad); }));
 
   const gonder = async (yol, veri) => {
@@ -89,10 +93,11 @@
   };
 
   const tl = tutar => tutar.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
-  let paket = null;
+  let paket = null, indirim = ayar.indirim;
+  const indirimli = p => p.ucret * (100 - indirim) / 100;
   const paketSec = p => {
     paket = p;
-    bul('[data-tutar]').textContent = tl(p.ucret * (100 + ayar.kdv) / 100) + ' (yıllık, KDV dahil)';
+    bul('[data-tutar]').textContent = tl(indirimli(p) * (100 + ayar.kdv) / 100) + (indirim ? ' (ilk yıl, KDV dahil)' : ' (yıllık, KDV dahil)');
   };
   const paketleriYaz = urun => {
     bul('[data-paketler]').replaceChildren(...ayar.paketler[urun].map((p, i) => {
@@ -101,10 +106,16 @@
       kutu.addEventListener('change', () => paketSec(p));
       ad.textContent = p.ad;
       metin.append(ad, p.kapsam);
-      fiyat.textContent = tl(p.ucret) + ' + KDV';
+      if (indirim) {
+        const liste = document.createElement('s');
+        liste.textContent = tl(p.ucret);
+        fiyat.append(liste, ' ');
+      }
+      fiyat.append(tl(indirimli(p)) + ' + KDV');
       etiket.append(kutu, metin, fiyat);
       return etiket;
     }));
+    bul('[data-indirim-notu]').textContent = indirim ? 'Kurucu üye indirimi: ilk yıl %' + indirim + ', ikinci yıl %15, sonra en çok %10.' : '';
     paketSec(ayar.paketler[urun][0]);
   };
 
@@ -115,11 +126,13 @@
     if (hatali.length) { form.elements[hatali[0]].focus(); return; }
     const urun = form.elements.urun.value;
     mesgul(form.querySelector('[type=submit]'), bul('#genel-hata'), async () => {
-      if (onizleme) basvuru = 'onizleme';
+      if (sergi) basvuru = 'sergi';
       else {
         const veri = { urun };
         Object.keys(DENETIM).forEach(ad => { veri[ad] = oku(ad); });
-        basvuru = (await gonder('/basvuru', veri)).no;
+        const yanit = await gonder('/basvuru', veri);
+        basvuru = yanit.no;
+        indirim = Number.isInteger(yanit.indirim) ? yanit.indirim : ayar.indirim;
         if (!basvuru) throw new Error('no');
       }
       bul('[data-ozet]').textContent = oku('ad') + ', ' + URUN[urun].ad;
@@ -159,8 +172,9 @@
 
   kok.querySelectorAll('[data-tur]').forEach(dugme => dugme.addEventListener('click', () => mesgul(dugme, bul('#secim-hata'), async () => {
     const tam = dugme.dataset.tur === 'TAM';
-    if (onizleme) {
-      bitir(tam ? 'Ödeme sayfası burada açılacak' : 'Deneme üyeliğiniz başladı', tam ? 'Ödeme onaylanınca tam üyelik başlar ve abone kodu e-postayla gönderilir.' : 'Abone kodunuz e-posta adresinize gönderilecek.');
+    if (sergi) {
+      bitir(tam ? 'Ödeme henüz açılmadı' : 'Deneme kayıtları henüz açılmadı',
+        'Bilgileriniz kaydedilmedi' + (tam ? ' ve ödeme alınmadı' : '') + '. Kayıtlar açıldığında üyeliğinizi bu sayfadan başlatabilirsiniz.');
       return;
     }
     const yanit = await gonder('/baslat', tam ? { no: basvuru, tur: 'TAM', paket: paket.kod } : { no: basvuru, tur: 'DENEME' });

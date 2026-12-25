@@ -17,18 +17,18 @@ Açılışta ayrıca `index.html`, `giris.html`, `indir.html`, `iletisim.html` v
 
 ## Üyelik
 
-`uye-ol.html` kapalıdır. `/uye-ol.html?onizleme` formu ve sekmeleri gösterir, hiçbir bilgi göndermez.
+`uye-ol.html` ekranları herkese görünür, ama kayıtlar kapalıdır: form hiçbir bilgi göndermez ve bunu sayfanın başında ve sonunda yazar.
 
-Açmak için `uyelik` bölümünün tamamı dolmalı: `adres` (ör. `https://api.beyanix.com.tr/uyelik`), `sozlesme` ve `aydinlatma` (sitedeki metinlerin yolu), `paketler`, `denemePaketi`, `kdv` ve `acik: true`. GitHub Pages kuralları kart bilgisi gibi hassas işlemleri ve satış sitesini uygun görmediğinden bu sayfa açılışta kendi sunucumuza taşınmalıdır.
+Açmak için `uyelik` bölümünün tamamı dolmalı: `adres` (ör. `https://api.beyanix.com.tr/uyelik`), `sozlesme` ve `aydinlatma` (sitedeki metinlerin yolu), `paketler`, `denemePaketi`, `kdv`, `indirim` ve `acik: true`. GitHub Pages kuralları kart bilgisi gibi hassas işlemleri ve satış sitesini uygun görmediğinden bu sayfa açılışta kendi sunucumuza taşınmalıdır.
 
 Sunucunun sağlayacağı iki istek (JSON, POST):
 
 | Yol | Gönderilen | Yanıt |
 |---|---|---|
-| `/basvuru` | `urun` (`SIRKET` ya da `MALI_MUSAVIR`), `ad`, `vergi_no`, `adres`, `eposta`, `gsm` (`5xxxxxxxxx`) | `{"no": "..."}`; tahmin edilemeyen başvuru numarası |
+| `/basvuru` | `urun` (`SIRKET` ya da `MALI_MUSAVIR`), `ad`, `vergi_no`, `adres`, `eposta`, `gsm` (`5xxxxxxxxx`) | `{"no": "..."}`; tahmin edilemeyen başvuru numarası. Numaranın indirimi farklıysa `indirim` de döner (ör. denemesi bitmişse 0) |
 | `/baslat` | `no`, `tur` (`TAM` ya da `DENEME`), TAM için `paket` | TAM: `{"odeme": "https://..."}` · DENEME: `{"tamam": true}`; numara daha önce deneme açtıysa 409 ve `{"neden": "DENEME_KULLANILDI"}` |
 
-Kurallar (26.12.2026 kararları): deneme Şirket için 1 ay ve Profesyonel paketle, Mali Müşavir için 2 ay ve Büro paketiyle açılır. Deneme bitmeden satın alana kurucu üye indirimi: ilk yıl %30, ikinci yıl %15, sonra en çok %10. Kartla ödeyen tam üye olur. Deneme sonunda ödeyen üyeliğini sürdürür; ödemeyenin sekmeleri kapanır, verisini deneme bitiminden sonra 6 yıl indirebilir. Aynı vergi kimlik numarası ikinci kez deneme açamaz. Tutarı sunucu kendi fiyat listesinden hesaplar, tarayıcıdan gelen tutara güvenmez. Kart bilgisi yalnız ödeme kuruluşunun sayfasında girilir. Sunucu bütün alanları yeniden denetler ve e-postayı doğrular; tam üyeliği tarayıcıdan dönen adresle değil, ödeme kuruluşunun sunucudan sunucuya onayıyla başlatır.
+Kurallar (26.12.2026 kararları): deneme Şirket için 1 ay ve Profesyonel paketle, Mali Müşavir için 2 ay ve Büro paketiyle açılır. Deneme açmadan doğrudan ya da deneme bitmeden satın alana kurucu üye indirimi: ilk yıl %30, ikinci yıl %15, sonra en çok %10. Kartla ödeyen tam üye olur. Deneme sonunda ödeyen üyeliğini sürdürür; ödemeyenin sekmeleri kapanır, verisini deneme bitiminden sonra 6 yıl indirebilir. Aynı vergi kimlik numarası ikinci kez deneme açamaz. Tutarı sunucu kendi fiyat listesinden hesaplar, tarayıcıdan gelen tutara güvenmez. Kart bilgisi yalnız ödeme kuruluşunun sayfasında girilir. Sunucu bütün alanları yeniden denetler ve e-postayı doğrular; tam üyeliği tarayıcıdan dönen adresle değil, ödeme kuruluşunun sunucudan sunucuya onayıyla başlatır.
 
 Fiyatlar iki yerde durur ve birlikte değiştirilir: `yayin-durumu.json` (üyelik formu) ve `urunler/fiyatlar.html`. Başlangıç fiyatları `index.html` ve `urunler/karsilastirma.html` içinde de geçer. İndirimli tutarlar ana sayfadaki deneme afişinde ve fiyat sayfasındadır.
 

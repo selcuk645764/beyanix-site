@@ -636,8 +636,8 @@ body {
 .prices + .prices { margin-top: 54px; }
 .prices caption { margin-bottom: 8px; text-align: left; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
 .prices thead th { color: var(--muted); font-size: 15px; font-weight: 600; }
-.prices th:nth-child(1) { width: 22%; }
-.prices th:nth-child(2) { width: 38%; }
+.prices th:nth-child(1) { width: 17%; }
+.prices th:nth-child(2) { width: 30%; }
 .prices tbody th { color: var(--ink); font-size: 18px; font-weight: 700; }
 .prices td strong { font-size: 18px; font-variant-numeric: tabular-nums; }
 .prices td small { display: block; color: var(--muted); font-size: 14px; }
@@ -646,6 +646,7 @@ body {
 .choice.packages { display: block; }
 .packages [data-paketler] { display: grid; gap: 10px; }
 .packages label > span { flex: 1; }
+.packages b s { margin-right: 6px; color: var(--muted); font-size: 14px; font-weight: 500; }
 .packages b { color: var(--ink); font-size: 16px; font-weight: 700; white-space: nowrap; }
 
 @media (max-width: 760px) {
