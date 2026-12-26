@@ -55,3 +55,4 @@
 | 26.12.2026 | İndirme sayfasına "Tek uygulama, iki ürün" | Karar: tek masaüstü uygulaması; ekranlar hesabın ürününe göre açılır. |
 | 26.12.2026 | Abone kodu ekranı ve "Kodumu unuttum" | Kayıt sonunda kod ve giriş düğmesi, giriş sayfasında kod hatırlatma. Kayıtlar kapalıyken örnek olarak görünür, hiçbir bilgi göndermez. |
 | 26.12.2026 | Ana sayfada modüller | "Muhasebenin parçaları" bölümünde 8 ana modül gösterilir. |
+| 26.12.2026 | Yeni tanıtım videosu | Koyu temalı, dokuz sahne, 1 dk 22 sn. Anlatım VoxCPM2 (Apache-2.0) ile üretilmiş yapay zekâ sesi, müzik özgün. Eski video git geçmişinde. |
