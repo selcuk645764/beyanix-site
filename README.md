@@ -34,6 +34,8 @@ Kurallar (26.12.2026 kararları): deneme Şirket için 1 ay ve Profesyonel paket
 
 Abone kodu: e-postadaki doğrulama bağlantısı ve ödeme sonrası dönüş `/uye-ol.html#hesap=ANAHTAR` adresine gelir (20-200 karakter: harf, rakam, `-`, `_`; tek hesaba bağlı ve süreli). Sayfa anahtarı adres çubuğundan siler, `/hesap` isteğiyle kodu alır ve "Beyanix’e gir" düğmesiyle gösterir. Sunucu kodu unvandan üretir, `abone_ac.py` kuralına uydurur ve e-postayla da gönderir. `/basvuru` ve `/kod-hatirlat` istek sıklığıyla sınırlanır.
 
-Fiyatlar iki yerde durur ve birlikte değiştirilir: `yayin-durumu.json` (üyelik formu) ve `urunler/fiyatlar.html`. Başlangıç fiyatları `index.html` ve `urunler/karsilastirma.html` içinde de geçer. İndirimli tutarlar ana sayfadaki deneme afişinde ve fiyat sayfasındadır.
+Fiyatlar iki yerde durur ve birlikte değiştirilir: `yayin-durumu.json` (üyelik formu) ve `urunler/fiyatlar.html`. Başlangıç fiyatları `index.html` ve `urunler/karsilastirma.html` içinde de geçer. İndirimli tutarlar ana sayfadaki deneme afişinde, fiyat sayfasında ve iki ürün sayfasındadır (`urunler/beyanix-sirket.html`, `urunler/beyanix-mali-musavir.html`).
 
-Deneme afişi (`index.html`, `.trial-poster`) `/uye-ol.html?uyelik=deneme` adresine gider; ürün yarıları `&urun=sirket` ya da `&urun=mali-musavir` ekler. Üyelik açılınca afişteki "Deneme kayıtları henüz açılmadı" yazısı kayıt tarihleriyle değiştirilir.
+Ürün sayfalarında üstte üç kutu durur: Üye Ol, Beyanix İndir ve o ürünün deneme afişi. Programın ayrıntılı sekme listesi siteye yazılmaz (26.12.2026 kararı).
+
+Deneme afişi (`index.html` ve iki ürün sayfası, `.trial-poster`) `/uye-ol.html?uyelik=deneme` adresine gider; ürün yarıları `&urun=sirket` ya da `&urun=mali-musavir` ekler. Üyelik açılınca afişlerdeki "Deneme kayıtları henüz açılmadı" yazısı kayıt tarihleriyle değiştirilir, ürün sayfalarındaki "Kayıtlar henüz açılmadı" ve "Masaüstü uygulaması hazırlanıyor" yazıları kaldırılır.
