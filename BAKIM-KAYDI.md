@@ -54,4 +54,4 @@
 | 26.12.2026 | Üyelik ekranları görünür, doğrudan ödeyene de %30 | Form ve sekmeler herkese açık; kayıt almıyor ve bunu yazıyor. Fiyat sayfasına ve forma indirimli ilk yıl tutarları eklendi. |
 | 26.12.2026 | İndirme sayfasına "Tek uygulama, iki ürün" | Karar: tek masaüstü uygulaması; ekranlar hesabın ürününe göre açılır. |
 | 26.12.2026 | Abone kodu ekranı ve "Kodumu unuttum" | Kayıt sonunda kod ve giriş düğmesi, giriş sayfasında kod hatırlatma. Kayıtlar kapalıyken örnek olarak görünür, hiçbir bilgi göndermez. |
-| 26.12.2026 | Ana sayfada modüller | "Muhasebenin parçaları" bölümüne programın 16 ana modülü ve içerikleri eklendi. |
+| 26.12.2026 | Ana sayfada modüller | "Muhasebenin parçaları" bölümünde 8 ana modül gösterilir. |

@@ -732,7 +732,7 @@
 .module-index {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 34px 0 0;
+  margin: 34px 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--line);
@@ -755,10 +755,6 @@
 .module-index .service-icon { display: block; width: 40px; height: 40px; margin: 0; padding: 3px; background: none; }
 .module-index h3 { margin-top: 14px; font-size: 19px; line-height: 1.35; letter-spacing: -.02em; }
 .module-index p { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.6; }
-
-.module-more { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 18px 0 34px; }
-.module-more a { padding: 8px 0; color: var(--accent); font-size: 15px; font-weight: 600; }
-.module-more a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 1040px) {
   .module-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
