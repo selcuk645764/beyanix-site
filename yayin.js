@@ -18,8 +18,9 @@
   };
 
   if (bolum.dataset.yayin === 'giris') {
-    if (!bulutAcik) return;
-    const form = bolum.querySelector('form'), kutu = form.querySelector('input'), hata = form.querySelector('.entry-error');
+    if (!alanGecerli) return;
+    // Giriş kapalıyken ekranlar görünür ama hiçbir yere gidilmez ve bilgi gönderilmez.
+    const form = bolum.querySelector('#giris-form'), kutu = form.querySelector('input'), hata = form.querySelector('.entry-error');
     const ANAHTAR = 'beyanix-abone-kodu';
     // Programdaki abone_ac.py ile aynı kural; ayrılmış adlar çalışma alanı olamaz.
     const AYRILMIS = new Set(['www', 'giris', 'app', 'api', 'mail', 'smtp', 'admin', 'yonetim', 'destek', 'panel', 'cdn', 'static', 'test']);
@@ -40,10 +41,42 @@
         kutu.focus();
         return;
       }
+      if (!bulutAcik) { hata.textContent = 'Giriş henüz açılmadı.'; return; }
       try { localStorage.setItem(ANAHTAR, kod); } catch { /* saklama kapalı olabilir */ }
       location.assign('https://' + kod + '.' + bulut.alan + '/');
     });
-    goster('form');
+    form.hidden = false;
+    if (bulutAcik) bolum.querySelector('[data-kapali]').hidden = true;
+
+    const kodForm = bolum.querySelector('#kod-form'), unuttum = form.querySelector('#kod-unuttum');
+    const eposta = kodForm.querySelector('input'), epostaHata = kodForm.querySelector('.entry-error'), sonuc = kodForm.querySelector('[data-kod-sonuc]'), dugme = kodForm.querySelector('[type=submit]');
+    const adres = durum?.uyelik?.adres;
+    const adresGecerli = /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(adres);
+    unuttum.parentElement.hidden = bulutAcik && !adresGecerli;
+    unuttum.addEventListener('click', () => { form.hidden = true; kodForm.hidden = false; kodForm.querySelector('h2').focus(); });
+    kodForm.querySelector('#kod-geri').addEventListener('click', () => { kodForm.hidden = true; form.hidden = false; kutu.focus(); });
+    eposta.addEventListener('input', () => { epostaHata.textContent = ''; sonuc.textContent = ''; eposta.removeAttribute('aria-invalid'); });
+    kodForm.addEventListener('submit', async olay => {
+      olay.preventDefault();
+      sonuc.textContent = '';
+      const deger = eposta.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(deger)) {
+        epostaHata.textContent = deger ? 'E-posta adresi geçerli değil.' : 'E-posta adresinizi yazın.';
+        eposta.setAttribute('aria-invalid', 'true');
+        eposta.focus();
+        return;
+      }
+      epostaHata.textContent = '';
+      if (!bulutAcik) { epostaHata.textContent = 'Giriş henüz açılmadı, e-posta gönderilmedi.'; return; }
+      dugme.disabled = true;
+      try {
+        const yanit = await fetch(adres.replace(/\/$/, '') + '/kod-hatirlat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ eposta: deger }), credentials: 'omit', referrerPolicy: 'origin' });
+        if (!yanit.ok) throw new Error(yanit.status);
+        // Adresin kayıtlı olup olmadığı söylenmez.
+        sonuc.textContent = 'Bu adresle açılmış bir hesap varsa abone kodunuzu gönderdik. Birkaç dakika içinde gelmezse istenmeyen posta klasörüne bakın.';
+      } catch { epostaHata.textContent = 'Gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.'; }
+      finally { dugme.disabled = false; }
+    });
     return;
   }
 

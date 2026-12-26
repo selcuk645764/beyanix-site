@@ -658,3 +658,36 @@ body {
   .packages label { flex-wrap: wrap; }
   .packages b { flex-basis: 100%; padding-left: 30px; }
 }
+
+/* Abone kodu ekranı ve Kodumu unuttum */
+.account-card {
+  position: relative;
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.account-card > strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(26px, 6vw, 36px);
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+#uye-sonuc .account-card p { margin-top: 18px; font-size: 15px; }
+#uye-sonuc .account-card > p:first-of-type { margin-top: 0; }
+.account-card .button:not([href]) { opacity: .6; cursor: default; }
+.account-example { float: right; margin-left: 16px; color: var(--accent); font-size: 14px; font-weight: 700; }
+
+.online-entry .entry-form { margin-top: 34px; }
+.entry-form h2 { font-size: 24px; letter-spacing: -.02em; outline: 0; }
+.entry-form h2 + .entry-help { margin: 8px 0 20px; font-size: 15px; }
+.entry-form .button { cursor: pointer; }
+.entry-form .button:disabled { opacity: .6; cursor: progress; }
+.entry-form .entry-help:empty { display: none; }
+.entry-form .link-button { font-size: 15px; }

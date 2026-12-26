@@ -21,14 +21,18 @@ Açılışta ayrıca `index.html`, `giris.html`, `indir.html`, `iletisim.html` v
 
 Açmak için `uyelik` bölümünün tamamı dolmalı: `adres` (ör. `https://api.beyanix.com.tr/uyelik`), `sozlesme` ve `aydinlatma` (sitedeki metinlerin yolu), `paketler`, `denemePaketi`, `kdv`, `indirim` ve `acik: true`. GitHub Pages kuralları kart bilgisi gibi hassas işlemleri ve satış sitesini uygun görmediğinden bu sayfa açılışta kendi sunucumuza taşınmalıdır.
 
-Sunucunun sağlayacağı iki istek (JSON, POST):
+Sunucunun sağlayacağı istekler (JSON, POST):
 
 | Yol | Gönderilen | Yanıt |
 |---|---|---|
 | `/basvuru` | `urun` (`SIRKET` ya da `MALI_MUSAVIR`), `ad`, `vergi_no`, `adres`, `eposta`, `gsm` (`5xxxxxxxxx`) | `{"no": "..."}`; tahmin edilemeyen başvuru numarası. Numaranın indirimi farklıysa `indirim` de döner (ör. denemesi bitmişse 0) |
-| `/baslat` | `no`, `tur` (`TAM` ya da `DENEME`), TAM için `paket` | TAM: `{"odeme": "https://..."}` · DENEME: `{"tamam": true}`; numara daha önce deneme açtıysa 409 ve `{"neden": "DENEME_KULLANILDI"}` |
+| `/baslat` | `no`, `tur` (`TAM` ya da `DENEME`), TAM için `paket` | TAM: `{"odeme": "https://..."}` · DENEME: `{"tamam": true}` ve doğrulama e-postası; numara daha önce deneme açtıysa 409 ve `{"neden": "DENEME_KULLANILDI"}` |
+| `/hesap` | `anahtar` | Hesap açıldıysa `{"kod": "ornek-ticaret"}`, hazırlanıyorsa `{}`. Aynı anahtar yeniden gelirse aynı yanıt döner |
+| `/kod-hatirlat` | `eposta` | Adres kayıtlı olsa da olmasa da aynı yanıt; kod yalnız e-postayla gider |
 
 Kurallar (26.12.2026 kararları): deneme Şirket için 1 ay ve Profesyonel paketle, Mali Müşavir için 2 ay ve Büro paketiyle açılır. Deneme açmadan doğrudan ya da deneme bitmeden satın alana kurucu üye indirimi: ilk yıl %30, ikinci yıl %15, sonra en çok %10. Kartla ödeyen tam üye olur. Deneme sonunda ödeyen üyeliğini sürdürür; ödemeyenin sekmeleri kapanır, verisini deneme bitiminden sonra 6 yıl indirebilir. Aynı vergi kimlik numarası ikinci kez deneme açamaz. Tutarı sunucu kendi fiyat listesinden hesaplar, tarayıcıdan gelen tutara güvenmez. Kart bilgisi yalnız ödeme kuruluşunun sayfasında girilir. Sunucu bütün alanları yeniden denetler ve e-postayı doğrular; tam üyeliği tarayıcıdan dönen adresle değil, ödeme kuruluşunun sunucudan sunucuya onayıyla başlatır.
+
+Abone kodu: e-postadaki doğrulama bağlantısı ve ödeme sonrası dönüş `/uye-ol.html#hesap=ANAHTAR` adresine gelir (20-200 karakter: harf, rakam, `-`, `_`; tek hesaba bağlı ve süreli). Sayfa anahtarı adres çubuğundan siler, `/hesap` isteğiyle kodu alır ve "Beyanix’e gir" düğmesiyle gösterir. Sunucu kodu unvandan üretir, `abone_ac.py` kuralına uydurur ve e-postayla da gönderir. `/basvuru` ve `/kod-hatirlat` istek sıklığıyla sınırlanır.
 
 Fiyatlar iki yerde durur ve birlikte değiştirilir: `yayin-durumu.json` (üyelik formu) ve `urunler/fiyatlar.html`. Başlangıç fiyatları `index.html` ve `urunler/karsilastirma.html` içinde de geçer. İndirimli tutarlar ana sayfadaki deneme afişinde ve fiyat sayfasındadır.
 

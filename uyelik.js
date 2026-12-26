@@ -6,16 +6,20 @@
   const adres = new URLSearchParams(location.search);
   const URUN = { SIRKET: { ad: 'Beyanix Şirket', sure: '1 aylık' }, MALI_MUSAVIR: { ad: 'Beyanix Mali Müşavir', sure: '2 aylık' } };
   const dolu = metin => typeof metin === 'string' && metin.trim() !== '';
-  let ayar = {};
+  let ayar = {}, alan = '';
   try {
     const yanit = await fetch('/yayin-durumu.json', { cache: 'no-cache' });
-    if (yanit.ok) ayar = (await yanit.json())?.uyelik ?? {};
+    if (yanit.ok) {
+      const durum = await yanit.json();
+      ayar = durum?.uyelik ?? {};
+      alan = durum?.bulut?.alan ?? '';
+    }
   } catch { /* kapalı kalır */ }
   const fiyatTamam = Number.isInteger(ayar.kdv) && Number.isInteger(ayar.indirim) && ayar.indirim >= 0 && ayar.indirim < 100 && Object.keys(URUN).every(kod => ayar.paketler?.[kod]?.length > 0
     && ayar.paketler[kod].every(p => dolu(p.kod) && dolu(p.ad) && dolu(p.kapsam) && Number.isInteger(p.ucret) && p.ucret > 0)
     && ayar.paketler[kod].some(p => p.kod === ayar.denemePaketi?.[kod]));
   const acik = ayar.acik === true && /^https:\/\/([a-z0-9-]+\.)?beyanix\.com\.tr(\/[a-z0-9/-]*)?$/.test(ayar.adres)
-    && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && fiyatTamam;
+    && /^([a-z0-9-]+\.)+[a-z]{2,}$/.test(alan) && [ayar.sozlesme, ayar.aydinlatma].every(yol => /^\/[a-z0-9]/.test(yol ?? '')) && fiyatTamam;
   if (!fiyatTamam) return;
   const sergi = !acik;
 
@@ -86,7 +90,11 @@
     bolum.scrollIntoView({ block: 'start' });
     (bolum === form ? form.elements.ad : bolum.querySelector('h2')).focus({ preventScroll: true });
   };
-  const bitir = (baslik, metin) => {
+  const bitir = (baslik, metin, kod = '') => {
+    bul('[data-hesap]').hidden = !kod;
+    bul('[data-kod]').textContent = kod;
+    bul('[data-ornek]').hidden = !sergi;
+    if (kod && !sergi) bul('[data-gir]').href = 'https://' + kod + '.' + alan + '/';
     bul('[data-sonuc-baslik]').textContent = baslik;
     bul('[data-sonuc-metin]').textContent = metin;
     gec(sonuc);
@@ -174,7 +182,7 @@
     const tam = dugme.dataset.tur === 'TAM';
     if (sergi) {
       bitir(tam ? 'Ödeme henüz açılmadı' : 'Deneme kayıtları henüz açılmadı',
-        'Bilgileriniz kaydedilmedi' + (tam ? ' ve ödeme alınmadı' : '') + '. Kayıtlar açıldığında üyeliğinizi bu sayfadan başlatabilirsiniz.');
+        'Bilgileriniz kaydedilmedi' + (tam ? ' ve ödeme alınmadı' : '') + '. Kayıtlar açıldığında, e-postanızı doğruladıktan sonra aşağıdaki ekranı göreceksiniz.', 'ornek-ticaret');
       return;
     }
     const yanit = await gonder('/baslat', tam ? { no: basvuru, tur: 'TAM', paket: paket.kod } : { no: basvuru, tur: 'DENEME' });
@@ -185,7 +193,23 @@
     if (tam) {
       if (!/^https:\/\//.test(yanit.odeme)) throw new Error('odeme');
       location.assign(yanit.odeme);
-    } else if (yanit.tamam === true) bitir('Deneme üyeliğiniz başladı', 'Abone kodunuz e-posta adresinize gönderilecek.');
+    } else if (yanit.tamam === true) bitir('E-postanızı doğrulayın', oku('eposta') + ' adresine bir bağlantı gönderdik. Tıkladığınızda deneme üyeliğiniz başlar ve abone kodunuz görünür. E-posta gelmediyse istenmeyen posta klasörüne bakın.');
     else throw new Error('deneme');
   })));
+
+  // E-postadaki doğrulama bağlantısı ve ödeme sonrası dönüş: /uye-ol.html#hesap=ANAHTAR
+  const anahtar = /^#hesap=([A-Za-z0-9_-]{20,200})$/.exec(location.hash)?.[1];
+  if (!anahtar || sergi) return;
+  history.replaceState(null, '', location.pathname);   // anahtar adres çubuğunda ve geçmişte kalmasın
+  bitir('Hesabınız açılıyor', 'Birkaç saniye sürebilir.');
+  try {
+    const { kod } = await gonder('/hesap', { anahtar });
+    if (!kod) bitir('Hesabınız hazırlanıyor', 'Hazır olunca abone kodunuzu e-postanıza göndereceğiz. Bu sayfayı kapatabilirsiniz.');
+    else if (/^[a-z][a-z0-9-]{2,29}$/.test(kod)) {
+      try { localStorage.setItem('beyanix-abone-kodu', kod); } catch { /* saklama kapalı olabilir */ }
+      bitir('Hesabınız açıldı', 'Beyanix’e bu kodla girersiniz.', kod);
+    } else throw new Error('kod');
+  } catch {
+    bitir('Bağlantı açılamadı', 'Bağlantının süresi dolmuş ya da internetiniz kesilmiş olabilir. E-postadaki bağlantıya yeniden tıklayın. Hesabınız açıldıysa giriş sayfasındaki “Kodumu unuttum” ile kodunuzu isteyebilirsiniz.');
+  }
 })();
